@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Mi Vida online</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 25px;
+            background-color: #f4f6f9;
+            color: #111;
+        }
+        .contenedor {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            text-align: center;
+            font-size: 42px;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .rol-selector {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #eef3f8;
+            border-radius: 8px;
+        }
+        .rol-opcion {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .rol-opcion input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .panel-rol {
+            display: none;
+            margin-top: 15px;
+        }
+        .panel-rol.activo {
+            display: block;
+        }
+        .campo-bloque {
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 18px;
+            background: #fafbfd;
+        }
+        .etiqueta {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #b8c4d0;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+            background: #fff;
+        }
+        input:disabled,
+        textarea:disabled {
+            background: #eceff3;
+            color: #777;
+            cursor: not-allowed;
+        }
+        textarea {
+            resize: vertical;
+        }
+        .fila-mapa {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .fila-mapa textarea {
+            flex: 1;
+        }
+        .sub-checks {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .sub-checks label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .contador-texto {
+            font-size: 12px;
+            color: #555;
+            margin-top: 6px;
+            text-align: right;
+        }
+        .reglas-pass {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .regla-item {
+            color: #000000;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        .regla-cumplida {
+            color: #39ff14;
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.75);
+        }
+        .mensaje-estado {
+            font-size: 13px;
+            margin-top: 6px;
+            font-weight: bold;
+        }
+        .ok-fosfo {
+            color: #39ff14;
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.75);
+        }
+        .error-texto {
+            color: #c62828;
+        }
+        .acciones-finales {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-finalizar {
+            padding: 15px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 1px solid #888;
+            background: #e0e0e0;
+            color: #666;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+        }
+        .btn-finalizar.activo {
+            background: #39ff14;
+            color: #000000;
+            border-color: #28a745;
+            box-shadow: 0 0 18px #39ff14, 0 0 32px rgba(57, 255, 20, 0.65);
+            cursor: pointer;
+        }
+        .caja-resumen-datos {
+            margin-top: 22px;
+            padding: 14px;
+            background: #14181f;
+            color: #d8e6f3;
+            border-radius: 8px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <h1>Registro</h1>
+
+    <div class="rol-selector">
+        <label class="rol-opcion">
+            <input type="checkbox" id="chkSoyMedico" onchange="seleccionarRol('medico')">
+            Soy médico
+        </label>
+        <label class="rol-opcion">
+            <input type="checkbox" id="chkSoyPaciente" onchange="seleccionarRol('paciente')">
+            Soy paciente
+        </label>
+    </div>
+
+    <div id="panelMedico" class="panel-rol">
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoNombre">Nombre Completo *</label>
+            <input type="text" id="medicoNombre" oninput="guardarCampo('nombreCompleto', this.value); validarFormulario()">
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoCorreo">Correo electrónico *</label>
+            <input type="email" id="medicoCorreo" oninput="guardarCampo('correoElectronico', this.value); validarFormulario()">
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoDireccion">Dirección por maps</label>
+            <div class="fila-mapa">
+                <textarea id="medicoDireccion" rows="2" placeholder="Escribe tu dirección en maps..." oninput="guardarCampo('direccionMaps', this.value)"></textarea>
+            </div>
+            <div class="sub-checks">
+                <span>¿Deseas que la dirección aparezca en tu perfil?</span>
+                <label>
+                    <input type="checkbox" id="dirPerfilSi" onchange="marcarPerfilDireccion('si')">
+                    Sí
+                </label>
+                <label>
+                    <input type="checkbox" id="dirPerfilNo" onchange="marcarPerfilDireccion('no')">
+                    No
+                </label>
+            </div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoTelefono">No. de teléfono (10 dígitos)</label>
+            <input type="text" id="medicoTelefono" inputmode="numeric" maxlength="10" placeholder="10 dígitos" oninput="filtrarTelefono(this)">
+            <div class="sub-checks">
+                <span>¿Implementar esta información en tu perfil?</span>
+                <label>
+                    <input type="checkbox" id="telPerfilSi" onchange="marcarPerfilTelefono('si')">
+                    Sí
+                </label>
+                <label>
+                    <input type="checkbox" id="telPerfilNo" onchange="marcarPerfilTelefono('no')">
+                    No
+                </label>
+            </div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoDescripcion">Breve descripción de sus servicios</label>
+            <textarea id="medicoDescripcion" rows="4" maxlength="5000" placeholder="Describe tus servicios..." oninput="actualizarDescripcion(this)"></textarea>
+            <div id="contadorDesc" class="contador-texto">0 / 5000 caracteres</div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoTarifa">Tarifa aproximada por hora en MXN</label>
+            <input type="text" id="medicoTarifa" inputmode="numeric" maxlength="20" placeholder="Ej. 800" oninput="filtrarTarifaMXN(this)">
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoPassword">Contraseña *</label>
+            <input type="password" id="medicoPassword" oninput="evaluarPassword()">
+            <div class="reglas-pass">
+                <span id="reglaTamano" class="regla-item">&#9744; tamaño</span>
+                <span id="reglaMayus" class="regla-item">&#9744; Mayúsculas</span>
+                <span id="reglaMinus" class="regla-item">&#9744; minúsculas</span>
+            </div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoConfirmPassword">Confirmar tu contraseña *</label>
+            <input type="password" id="medicoConfirmPassword" disabled oninput="validarConfirmacionPassword()">
+            <div id="estadoConfirmPass" class="mensaje-estado">Completa las reglas de contraseña para habilitar la confirmación.</div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoCedulaPdf">Cédula profesional (<span id="textoEmitidaSep" class="regla-item">emitida por la SEP</span>) - Opcional (PDF máx. 80 MB)</label>
+            <input type="file" id="medicoCedulaPdf" accept="application/pdf,.pdf" onchange="procesarPdfCedula(this)">
+            <div id="estadoPdfCedula" class="mensaje-estado"></div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="medicoCedulaNum">Cédula profesional (<span id="textoSieteDigitos" class="regla-item">7 dígitos</span>) - Opcional</label>
+            <input type="text" id="medicoCedulaNum" inputmode="numeric" maxlength="7" placeholder="7 dígitos numéricos" oninput="filtrarCedulaSiete(this)">
+        </div>
+    </div>
+
+    <div id="panelPaciente" class="panel-rol">
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacienteNombre">Nombre Completo *</label>
+            <input type="text" id="pacienteNombre" oninput="guardarCampo('nombreCompleto', this.value); validarFormulario()">
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacienteCorreo">Correo electrónico *</label>
+            <input type="email" id="pacienteCorreo" oninput="guardarCampo('correoElectronico', this.value); validarFormulario()">
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacienteDireccion">Dirección por maps</label>
+            <div class="fila-mapa">
+                <textarea id="pacienteDireccion" rows="2" placeholder="Escribe tu dirección en maps..." oninput="guardarCampo('direccionMaps', this.value)"></textarea>
+            </div>
+            <div class="sub-checks">
+                <span>¿Deseas que la dirección aparezca en tu perfil?</span>
+                <label>
+                    <input type="checkbox" id="dirPerfilPacienteSi" onchange="marcarPerfilDireccionPaciente('si')">
+                    Sí
+                </label>
+                <label>
+                    <input type="checkbox" id="dirPerfilPacienteNo" onchange="marcarPerfilDireccionPaciente('no')">
+                    No
+                </label>
+            </div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacienteEdad">Edad</label>
+            <input type="text" id="pacienteEdad" inputmode="numeric" maxlength="4" placeholder="Máximo 4 dígitos" oninput="filtrarEdadPaciente(this)">
+        </div>
+
+        <div class="campo-bloque">
+            <span class="etiqueta">Sexo</span>
+            <div class="sub-checks">
+                <label>
+                    <input type="checkbox" id="sexoPacienteM" onchange="marcarSexoPaciente('M')">
+                    M
+                </label>
+                <label>
+                    <input type="checkbox" id="sexoPacienteF" onchange="marcarSexoPaciente('F')">
+                    F
+                </label>
+            </div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacienteNacionalidad">NACIONALIDAD</label>
+            <input type="text" id="pacienteNacionalidad" placeholder="Escribe tu nacionalidad..." oninput="guardarCampo('nacionalidad', this.value)">
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacientePadecimientos">Breve descripción de sus padecimientos</label>
+            <textarea id="pacientePadecimientos" rows="4" maxlength="5000" placeholder="Describe tus padecimientos..." oninput="actualizarPadecimientos(this)"></textarea>
+            <div id="contadorPadecimientos" class="contador-texto">0 / 5000 caracteres</div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacientePassword">Contraseña *</label>
+            <input type="password" id="pacientePassword" oninput="evaluarPasswordPaciente()">
+            <div class="reglas-pass">
+                <span id="reglaTamanoPaciente" class="regla-item">&#9744; tamaño</span>
+                <span id="reglaMayusPaciente" class="regla-item">&#9744; Mayúsculas</span>
+                <span id="reglaMinusPaciente" class="regla-item">&#9744; minúsculas</span>
+            </div>
+        </div>
+
+        <div class="campo-bloque">
+            <label class="etiqueta" for="pacienteConfirmPassword">Confirmar tu contraseña *</label>
+            <input type="password" id="pacienteConfirmPassword" disabled oninput="validarConfirmacionPasswordPaciente()">
+            <div id="estadoConfirmPassPaciente" class="mensaje-estado">Completa las reglas de contraseña para habilitar la confirmación.</div>
+        </div>
+    </div>
+
+    <div class="acciones-finales">
+        <button type="button" id="btnFinalizar" class="btn-finalizar" onclick="finalizarRegistro()">Finalizar</button>
+    </div>
+
+    <div id="estadoFinal" class="mensaje-estado"></div>
+    <pre id="visorPayload" class="caja-resumen-datos"></pre>
+</div>
+
+<script>
+    const estadoRegistro = {
+        rol: "",
+        nombreCompleto: "",
+        correoElectronico: "",
+        direccionMaps: "",
+        coordenadasMapa: null,
+        mostrarDireccionEnPerfil: null,
+        telefono10Digitos: "",
+        mostrarTelefonoEnPerfil: null,
+        descripcionServicios: "",
+        tarifaHoraMXN: "",
+        edad: "",
+        sexo: "",
+        nacionalidad: "",
+        descripcionPadecimientos: "",
+        password: "",
+        passwordConfirmada: false,
+        cedulaPdfNombre: "",
+        cedulaPdfValido: false,
+        cedula7Digitos: ""
+    };
+
+    function guardarCampo(clave, valor) {
+        estadoRegistro[clave] = valor;
+        localStorage.setItem("mivida_registro_" + clave, typeof valor === "object" ? JSON.stringify(valor) : String(valor));
+    }
+
+    function seleccionarRol(rolElegido) {
+        const chkMedico = document.getElementById("chkSoyMedico");
+        const chkPaciente = document.getElementById("chkSoyPaciente");
+        const panelMedico = document.getElementById("panelMedico");
+        const panelPaciente = document.getElementById("panelPaciente");
+
+        if (rolElegido === "medico") {
+            if (chkMedico.checked) {
+                chkPaciente.checked = false;
+                estadoRegistro.rol = "medico";
+                panelMedico.classList.add("activo");
+                panelPaciente.classList.remove("activo");
+            } else {
+                estadoRegistro.rol = "";
+                panelMedico.classList.remove("activo");
+            }
+        } else {
+            if (chkPaciente.checked) {
+                chkMedico.checked = false;
+                estadoRegistro.rol = "paciente";
+                panelPaciente.classList.add("activo");
+                panelMedico.classList.remove("activo");
+            } else {
+                estadoRegistro.rol = "";
+                panelPaciente.classList.remove("activo");
+            }
+        }
+
+        guardarCampo("rol", estadoRegistro.rol);
+        validarFormulario();
+    }
+
+    function marcarPerfilDireccion(opcion) {
+        const chkSi = document.getElementById("dirPerfilSi");
+        const chkNo = document.getElementById("dirPerfilNo");
+        if (opcion === "si") {
+            chkNo.checked = false;
+            estadoRegistro.mostrarDireccionEnPerfil = chkSi.checked ? true : null;
+        } else {
+            chkSi.checked = false;
+            estadoRegistro.mostrarDireccionEnPerfil = chkNo.checked ? false : null;
+        }
+        guardarCampo("mostrarDireccionEnPerfil", estadoRegistro.mostrarDireccionEnPerfil);
+    }
+
+    function marcarPerfilDireccionPaciente(opcion) {
+        const chkSi = document.getElementById("dirPerfilPacienteSi");
+        const chkNo = document.getElementById("dirPerfilPacienteNo");
+        if (opcion === "si") {
+            chkNo.checked = false;
+            estadoRegistro.mostrarDireccionEnPerfil = chkSi.checked ? true : null;
+        } else {
+            chkSi.checked = false;
+            estadoRegistro.mostrarDireccionEnPerfil = chkNo.checked ? false : null;
+        }
+        guardarCampo("mostrarDireccionEnPerfil", estadoRegistro.mostrarDireccionEnPerfil);
+    }
+
+    function filtrarEdadPaciente(input) {
+        const soloNum = input.value.replace(/\D/g, "").slice(0, 4);
+        input.value = soloNum;
+        guardarCampo("edad", soloNum);
+    }
+
+    function marcarSexoPaciente(sexoElegido) {
+        const chkM = document.getElementById("sexoPacienteM");
+        const chkF = document.getElementById("sexoPacienteF");
+        if (sexoElegido === "M") {
+            chkF.checked = false;
+            estadoRegistro.sexo = chkM.checked ? "M" : "";
+        } else {
+            chkM.checked = false;
+            estadoRegistro.sexo = chkF.checked ? "F" : "";
+        }
+        guardarCampo("sexo", estadoRegistro.sexo);
+    }
+
+    function actualizarPadecimientos(textarea) {
+        const texto = textarea.value.slice(0, 5000);
+        if (textarea.value !== texto) {
+            textarea.value = texto;
+        }
+        document.getElementById("contadorPadecimientos").textContent = texto.length + " / 5000 caracteres";
+        guardarCampo("descripcionPadecimientos", texto);
+    }
+
+    function filtrarTelefono(input) {
+        const limpio = input.value.replace(/\D/g, "").slice(0, 10);
+        input.value = limpio;
+        guardarCampo("telefono10Digitos", limpio);
+    }
+
+    function marcarPerfilTelefono(opcion) {
+        const chkSi = document.getElementById("telPerfilSi");
+        const chkNo = document.getElementById("telPerfilNo");
+        if (opcion === "si") {
+            chkNo.checked = false;
+            estadoRegistro.mostrarTelefonoEnPerfil = chkSi.checked ? true : null;
+        } else {
+            chkSi.checked = false;
+            estadoRegistro.mostrarTelefonoEnPerfil = chkNo.checked ? false : null;
+        }
+        guardarCampo("mostrarTelefonoEnPerfil", estadoRegistro.mostrarTelefonoEnPerfil);
+    }
+
+    function actualizarDescripcion(textarea) {
+        const texto = textarea.value.slice(0, 5000);
+        if (textarea.value !== texto) {
+            textarea.value = texto;
+        }
+        document.getElementById("contadorDesc").textContent = texto.length + " / 5000 caracteres";
+        guardarCampo("descripcionServicios", texto);
+    }
+
+    function filtrarTarifaMXN(input) {
+        const soloEnteros = input.value.replace(/\D/g, "").slice(0, 20);
+        input.value = soloEnteros;
+        guardarCampo("tarifaHoraMXN", soloEnteros);
+    }
+
+    function evaluarPassword() {
+        const pass = document.getElementById("medicoPassword").value;
+        const cumpleTam = pass.length >= 7;
+        const cumpleMayus = /[A-ZÁÉÍÓÚÑ]/.test(pass);
+        const cumpleMinus = /[a-záéíóúñ]/.test(pass);
+
+        const elTam = document.getElementById("reglaTamano");
+        const elMayus = document.getElementById("reglaMayus");
+        const elMinus = document.getElementById("reglaMinus");
+
+        elTam.innerHTML = (cumpleTam ? "&#9745;" : "&#9744;") + " tamaño";
+        elMayus.innerHTML = (cumpleMayus ? "&#9745;" : "&#9744;") + " Mayúsculas";
+        elMinus.innerHTML = (cumpleMinus ? "&#9745;" : "&#9744;") + " minúsculas";
+
+        elTam.classList.toggle("regla-cumplida", cumpleTam);
+        elMayus.classList.toggle("regla-cumplida", cumpleMayus);
+        elMinus.classList.toggle("regla-cumplida", cumpleMinus);
+
+        guardarCampo("password", pass);
+
+        const inputConfirm = document.getElementById("medicoConfirmPassword");
+        const estadoConfirm = document.getElementById("estadoConfirmPass");
+        const reglasCompletas = cumpleTam && cumpleMayus && cumpleMinus;
+
+        if (reglasCompletas) {
+            inputConfirm.disabled = false;
+            estadoConfirm.textContent = "Ahora puedes confirmar tu contraseña.";
+            estadoConfirm.className = "mensaje-estado ok-fosfo";
+        } else {
+            inputConfirm.disabled = true;
+            inputConfirm.value = "";
+            estadoRegistro.passwordConfirmada = false;
+            estadoConfirm.textContent = "Completa las reglas de contraseña para habilitar la confirmación.";
+            estadoConfirm.className = "mensaje-estado";
+        }
+
+        validarConfirmacionPassword();
+        validarFormulario();
+    }
+
+    function validarConfirmacionPassword() {
+        const pass = document.getElementById("medicoPassword").value;
+        const confirm = document.getElementById("medicoConfirmPassword").value;
+        const estadoConfirm = document.getElementById("estadoConfirmPass");
+        const inputConfirm = document.getElementById("medicoConfirmPassword");
+
+        if (inputConfirm.disabled) {
+            estadoRegistro.passwordConfirmada = false;
+            return;
+        }
+
+        if (confirm.length === 0) {
+            estadoRegistro.passwordConfirmada = false;
+            estadoConfirm.textContent = "Escribe nuevamente tu contraseña para compararla.";
+            estadoConfirm.className = "mensaje-estado";
+        } else if (pass === confirm) {
+            estadoRegistro.passwordConfirmada = true;
+            estadoConfirm.textContent = "Las contraseñas coinciden.";
+            estadoConfirm.className = "mensaje-estado ok-fosfo";
+        } else {
+            estadoRegistro.passwordConfirmada = false;
+            estadoConfirm.textContent = "Las contraseñas no coinciden.";
+            estadoConfirm.className = "mensaje-estado error-texto";
+        }
+
+        validarFormulario();
+    }
+
+    function evaluarPasswordPaciente() {
+        const pass = document.getElementById("pacientePassword").value;
+        const cumpleTam = pass.length >= 7;
+        const cumpleMayus = /[A-ZÁÉÍÓÚÑ]/.test(pass);
+        const cumpleMinus = /[a-záéíóúñ]/.test(pass);
+
+        const elTam = document.getElementById("reglaTamanoPaciente");
+        const elMayus = document.getElementById("reglaMayusPaciente");
+        const elMinus = document.getElementById("reglaMinusPaciente");
+
+        elTam.innerHTML = (cumpleTam ? "&#9745;" : "&#9744;") + " tamaño";
+        elMayus.innerHTML = (cumpleMayus ? "&#9745;" : "&#9744;") + " Mayúsculas";
+        elMinus.innerHTML = (cumpleMinus ? "&#9745;" : "&#9744;") + " minúsculas";
+
+        elTam.classList.toggle("regla-cumplida", cumpleTam);
+        elMayus.classList.toggle("regla-cumplida", cumpleMayus);
+        elMinus.classList.toggle("regla-cumplida", cumpleMinus);
+
+        guardarCampo("password", pass);
+
+        const inputConfirm = document.getElementById("pacienteConfirmPassword");
+        const estadoConfirm = document.getElementById("estadoConfirmPassPaciente");
+        const reglasCompletas = cumpleTam && cumpleMayus && cumpleMinus;
+
+        if (reglasCompletas) {
+            inputConfirm.disabled = false;
+            estadoConfirm.textContent = "Ahora puedes confirmar tu contraseña.";
+            estadoConfirm.className = "mensaje-estado ok-fosfo";
+        } else {
+            inputConfirm.disabled = true;
+            inputConfirm.value = "";
+            estadoRegistro.passwordConfirmada = false;
+            estadoConfirm.textContent = "Completa las reglas de contraseña para habilitar la confirmación.";
+            estadoConfirm.className = "mensaje-estado";
+        }
+
+        validarConfirmacionPasswordPaciente();
+        validarFormulario();
+    }
+
+    function validarConfirmacionPasswordPaciente() {
+        const pass = document.getElementById("pacientePassword").value;
+        const confirm = document.getElementById("pacienteConfirmPassword").value;
+        const estadoConfirm = document.getElementById("estadoConfirmPassPaciente");
+        const inputConfirm = document.getElementById("pacienteConfirmPassword");
+
+        if (inputConfirm.disabled) {
+            estadoRegistro.passwordConfirmada = false;
+            return;
+        }
+
+        if (confirm.length === 0) {
+            estadoRegistro.passwordConfirmada = false;
+            estadoConfirm.textContent = "Escribe nuevamente tu contraseña para compararla.";
+            estadoConfirm.className = "mensaje-estado";
+        } else if (pass === confirm) {
+            estadoRegistro.passwordConfirmada = true;
+            estadoConfirm.textContent = "Las contraseñas coinciden.";
+            estadoConfirm.className = "mensaje-estado ok-fosfo";
+        } else {
+            estadoRegistro.passwordConfirmada = false;
+            estadoConfirm.textContent = "Las contraseñas no coinciden.";
+            estadoConfirm.className = "mensaje-estado error-texto";
+        }
+
+        validarFormulario();
+    }
+
+    function procesarPdfCedula(input) {
+        const archivo = input.files && input.files[0];
+        const textoSep = document.getElementById("textoEmitidaSep");
+        const estadoPdf = document.getElementById("estadoPdfCedula");
+        const maxBytes = 80 * 1024 * 1024;
+
+        if (!archivo) {
+            textoSep.classList.remove("regla-cumplida");
+            estadoRegistro.cedulaPdfNombre = "";
+            estadoRegistro.cedulaPdfValido = false;
+            estadoPdf.textContent = "";
+            return;
+        }
+
+        const esPdf = archivo.type === "application/pdf" || archivo.name.toLowerCase().endsWith(".pdf");
+        if (!esPdf) {
+            input.value = "";
+            textoSep.classList.remove("regla-cumplida");
+            estadoRegistro.cedulaPdfValido = false;
+            estadoPdf.textContent = "Solo se admiten archivos en formato PDF.";
+            estadoPdf.className = "mensaje-estado error-texto";
+            return;
+        }
+
+        if (archivo.size > maxBytes) {
+            input.value = "";
+            textoSep.classList.remove("regla-cumplida");
+            estadoRegistro.cedulaPdfValido = false;
+            estadoPdf.textContent = "El archivo supera el límite máximo de 80 MB.";
+            estadoPdf.className = "mensaje-estado error-texto";
+            return;
+        }
+
+        textoSep.classList.add("regla-cumplida");
+        estadoRegistro.cedulaPdfNombre = archivo.name;
+        estadoRegistro.cedulaPdfValido = true;
+        guardarCampo("cedulaPdfNombre", archivo.name);
+        estadoPdf.textContent = "Archivo PDF recibido: " + archivo.name;
+        estadoPdf.className = "mensaje-estado ok-fosfo";
+    }
+
+    function filtrarCedulaSiete(input) {
+        const soloNum = input.value.replace(/\D/g, "").slice(0, 7);
+        input.value = soloNum;
+        guardarCampo("cedula7Digitos", soloNum);
+        const spanSiete = document.getElementById("textoSieteDigitos");
+        spanSiete.classList.toggle("regla-cumplida", soloNum.length === 7);
+    }
+
+    function requisitosObligatoriosCumplidos() {
+        const nombreValido = estadoRegistro.nombreCompleto.trim().length > 0;
+        const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(estadoRegistro.correoElectronico.trim());
+        const passValida = estadoRegistro.password.length >= 7 &&
+            /[A-ZÁÉÍÓÚÑ]/.test(estadoRegistro.password) &&
+            /[a-záéíóúñ]/.test(estadoRegistro.password);
+
+        if (estadoRegistro.rol === "medico") {
+            return nombreValido && correoValido && passValida && estadoRegistro.passwordConfirmada;
+        }
+        if (estadoRegistro.rol === "paciente") {
+            return nombreValido && correoValido && passValida && estadoRegistro.passwordConfirmada;
+        }
+        return false;
+    }
+
+    function validarFormulario() {
+        const btn = document.getElementById("btnFinalizar");
+        const listo = requisitosObligatoriosCumplidos();
+        btn.classList.toggle("activo", listo);
+    }
+
+    function construirPayload() {
+        return {
+            rol: estadoRegistro.rol,
+            nombreCompleto: estadoRegistro.nombreCompleto.trim(),
+            correoElectronico: estadoRegistro.correoElectronico.trim(),
+            direccionMaps: estadoRegistro.direccionMaps,
+            coordenadasMapa: estadoRegistro.coordenadasMapa,
+            mostrarDireccionEnPerfil: estadoRegistro.mostrarDireccionEnPerfil,
+            telefono10Digitos: estadoRegistro.telefono10Digitos,
+            mostrarTelefonoEnPerfil: estadoRegistro.mostrarTelefonoEnPerfil,
+            descripcionServicios: estadoRegistro.descripcionServicios,
+            tarifaHoraMXN: estadoRegistro.tarifaHoraMXN,
+            edad: estadoRegistro.edad,
+            sexo: estadoRegistro.sexo,
+            nacionalidad: estadoRegistro.nacionalidad.trim(),
+            descripcionPadecimientos: estadoRegistro.descripcionPadecimientos,
+            password: estadoRegistro.password,
+            cedulaPdfNombre: estadoRegistro.cedulaPdfNombre,
+            cedula7Digitos: estadoRegistro.cedula7Digitos
+        };
+    }
+
+    function finalizarRegistro() {
+        const estadoFinal = document.getElementById("estadoFinal");
+        if (!requisitosObligatoriosCumplidos()) {
+            estadoFinal.textContent = "Completa los campos obligatorios (Nombre Completo, Correo electrónico, Contraseña y Confirmar contraseña) para activar Finalizar.";
+            estadoFinal.className = "mensaje-estado error-texto";
+            return;
+        }
+
+        const payload = construirPayload();
+        localStorage.setItem("mivida_registro_completo", JSON.stringify(payload));
+
+        const datosCodificados = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+        const enlaceDestino = "aquí va enlace";
+        const separador = enlaceDestino.includes("?") ? "&" : "?";
+        const urlConDatos = enlaceDestino + separador + "datos=" + datosCodificados;
+
+        estadoFinal.textContent = "Registro listo y guardado localmente.";
+        estadoFinal.className = "mensaje-estado ok-fosfo";
+
+        const visor = document.getElementById("visorPayload");
+        visor.style.display = "block";
+        visor.textContent = JSON.stringify(payload, null, 2) + "\n\nEnlace destino: " + urlConDatos;
+    }
+</script>
+
+</body>
+</html>
