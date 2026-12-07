@@ -747,6 +747,39 @@
         };
     }
 
+    function codificarBase64Utf8(texto) {
+        const bytes = new TextEncoder().encode(texto);
+        let binario = "";
+        for (let i = 0; i < bytes.length; i++) {
+            binario += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binario);
+    }
+
+    function guardarEnListaPerfiles(payload) {
+        const idRegistro = payload.correoElectronico || ("registro_" + Date.now());
+        const registroConId = Object.assign({ id: idRegistro }, payload);
+        let lista = [];
+        const guardados = localStorage.getItem("mivida_perfiles_enlace");
+        if (guardados) {
+            try {
+                const parsed = JSON.parse(guardados);
+                if (Array.isArray(parsed)) {
+                    lista = parsed;
+                }
+            } catch (e) {
+            }
+        }
+        const idx = lista.findIndex(function(item) { return item.id === idRegistro; });
+        if (idx >= 0) {
+            lista[idx] = registroConId;
+        } else {
+            lista.push(registroConId);
+        }
+        localStorage.setItem("mivida_perfiles_enlace", JSON.stringify(lista));
+        localStorage.setItem("mivida_usuario_activo", JSON.stringify(registroConId));
+    }
+
     function finalizarRegistro() {
         const estadoFinal = document.getElementById("estadoFinal");
         if (!requisitosObligatoriosCumplidos()) {
@@ -757,8 +790,9 @@
 
         const payload = construirPayload();
         localStorage.setItem("mivida_registro_completo", JSON.stringify(payload));
+        guardarEnListaPerfiles(payload);
 
-        const datosCodificados = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+        const datosCodificados = encodeURIComponent(codificarBase64Utf8(JSON.stringify(payload)));
         const enlaceDestino = "https://angellmontes.github.io/Entrada/";
         const separador = enlaceDestino.includes("?") ? "&" : "?";
         const urlConDatos = enlaceDestino + separador + "datos=" + datosCodificados;
