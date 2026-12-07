@@ -759,7 +759,7 @@
         localStorage.setItem("mivida_registro_completo", JSON.stringify(payload));
 
         const datosCodificados = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
-        const enlaceDestino = "aquí va enlace";
+        const enlaceDestino = "https://angellmontes.github.io/Entrada/";
         const separador = enlaceDestino.includes("?") ? "&" : "?";
         const urlConDatos = enlaceDestino + separador + "datos=" + datosCodificados;
 
