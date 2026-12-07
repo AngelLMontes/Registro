@@ -769,6 +769,7 @@
         const visor = document.getElementById("visorPayload");
         visor.style.display = "block";
         visor.textContent = JSON.stringify(payload, null, 2) + "\n\nEnlace destino: " + urlConDatos;
+        window.location.href = urlConDatos;
     }
 </script>
 
